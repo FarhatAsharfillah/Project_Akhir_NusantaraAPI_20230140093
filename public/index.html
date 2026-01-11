@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusantara API - Data Wilayah Indonesia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        /* --- CSS WARNA CUSTOM (Sama seperti sebelumnya) --- */
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { background-color: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-bottom: 3px solid #ff7f50; }
+        .navbar-brand { font-weight: bold; color: #333 !important; }
+        .brand-accent { color: #ff7f50; } 
+        
+        .btn-primary-custom {
+            background-color: #ff7f50; border: none; padding: 10px 25px; font-weight: bold; transition: all 0.3s; color: white;
+        }
+        .btn-primary-custom:hover { background-color: #e66e42; transform: translateY(-2px); color: white; }
+        
+        .text-accent-blue { color: #0dcaf0; text-decoration: none; font-weight: bold; cursor: pointer; }
+        .text-accent-blue:hover { color: #0bb5d8; text-decoration: underline; }
+
+        /* Utility buat sembunyikan halaman */
+        .d-none-custom { display: none !important; }
+
+        .form-card {
+            border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: white; padding: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showPage('home')">Nusantara<span class="brand-accent">API</span></a>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('playground')">API Playground</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('docs')">Dokumentasi</a></li>
+                    
+                    <li class="nav-item auth-menu" id="menu-login"><a class="nav-link" href="#" onclick="showPage('login')">Login</a></li>
+                    <li class="nav-item ms-2 auth-menu" id="menu-register">
+                        <a class="btn btn-primary-custom rounded-pill" href="#" onclick="showPage('register')">Daftar Gratis</a>
+                    </li>
+
+                    <li class="nav-item ms-2 d-none-custom" id="menu-logout">
+                        <button class="btn btn-outline-danger rounded-pill" onclick="logout()">Keluar</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div style="margin-top: 100px;"></div>
+
+    <section id="page-home">
+        <div class="container text-center py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <h1 class="display-4 fw-bold mb-3">Data Wilayah Indonesia <br>untuk <span class="brand-accent">Developer</span> Hebat.</h1>
+                    <p class="lead text-muted mb-4">Integrasikan data Provinsi sampai Desa ke aplikasimu. Cepat, Akurat, dan Mudah.</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <button onclick="showPage('register')" class="btn btn-primary-custom btn-lg rounded-pill shadow">Dapatkan API Key</button>
+                        <button onclick="showPage('docs')" class="btn btn-outline-secondary btn-lg rounded-pill">Lihat Dokumentasi</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-login" class="d-none-custom container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="form-card">
+                    <h3 class="text-center mb-4 fw-bold">Login Developer</h3>
+                    <form onsubmit="handleLogin(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" id="login-username" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="login-password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 mb-3">Masuk Dashboard</button>
+                        <div class="text-center">
+                            Belum punya akun? <span class="text-accent-blue" onclick="showPage('register')">Daftar di sini</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-register" class="d-none-custom container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="form-card">
+                    <h3 class="text-center mb-4 fw-bold">Daftar Akun Baru</h3>
+                    <form onsubmit="handleRegister(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Username Baru</label>
+                            <input type="text" id="reg-username" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="reg-password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 mb-3">Buat Akun & Dapat Key</button>
+                        <div class="text-center">
+                            Sudah punya akun? <span class="text-accent-blue" onclick="showPage('login')">Login saja</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-dashboard" class="d-none-custom container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="alert alert-success border-0 shadow-sm">
+                    <h4 class="alert-heading">Selamat Datang, <span id="user-display">User</span>!</h4>
+                    <p>Anda telah berhasil masuk ke Developer Console.</p>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white fw-bold py-3">🔑 API Key Rahasia Anda</div>
+                    <div class="card-body">
+                        <p class="text-muted small">Gunakan kunci ini di setiap request API Anda (parameter <code>?api_key=...</code>)</p>
+                        
+                        <div class="input-group mb-3">
+                            <input type="text" id="my-api-key" class="form-control fw-bold text-primary" readonly value="LOADING...">
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyKey()">Copy</button>
+                        </div>
+
+                        <hr>
+                        <h5>Statistik Penggunaan</h5>
+                        <div class="row text-center mt-4">
+                            <div class="col-6">
+                                <h2 class="fw-bold text-success" id="hit-count">0</h2>
+                                <p class="text-muted">Total Request</p>
+                            </div>
+                            <div class="col-6">
+                                <h2 class="fw-bold text-primary">Active</h2>
+                                <p class="text-muted">Status Akun</p>
+                            </div>
+                            <div class="card shadow-sm border-0 mt-4">
+                    <div class="card-header bg-white fw-bold py-3 text-warning">
+                        ⚙️ Pengaturan Akun
+                    </div>
+                    <div class="card-body">
+                        
+                        <form onsubmit="handleUpdate(event)">
+                            <h6 class="fw-bold mb-3">Update Profil</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small text-muted">Username Baru</label>
+                                    <input type="text" id="update-username" class="form-control" required placeholder="Ganti username...">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label small text-muted">Password Baru</label>
+                                    <input type="password" id="update-password" class="form-control" required placeholder="Ganti password...">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-warning text-white btn-sm fw-bold">
+                                Simpan Perubahan
+                            </button>
+                        </form>
+
+                        <hr class="my-4">
+
+                        <h6 class="fw-bold text-danger mb-3">Hapus Akun</h6>
+                        <p class="small text-muted">Menghapus akun akan menghilangkan akses API Key Anda selamanya.</p>
+                        <button onclick="handleDelete()" class="btn btn-outline-danger btn-sm">
+                            Hapus Akun Saya
+                        </button>
+                    </div>
+                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-docs" class="d-none-custom container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <h2 class="mb-4 fw-bold">Dokumentasi API</h2>
+                <p class="lead">Panduan lengkap untuk mengintegrasikan data wilayah Indonesia ke aplikasi Anda.</p>
+                <div class="alert alert-info border-0 shadow-sm mt-3">
+                    <h5 class="alert-heading fw-bold"><i class="bi bi-info-circle"></i> Cara Mendapatkan Kode Wilayah</h5>
+                    <p class="mb-0">
+                        Anda tidak perlu menghafal kode wilayah. Gunakan metode <strong>"Chaining" (Berantai)</strong>:
+                    </p>
+                    <ol class="mt-2 mb-0">
+                        <li>Panggil <code>/api/provinces</code> untuk melihat daftar provinsi & kodenya (Misal: Jawa Barat = <code>32</code>).</li>
+                        <li>Gunakan kode <code>32</code> ke endpoint <code>/api/regencies/32</code> untuk melihat daftar kota (Misal: Bogor = <code>32.01</code>).</li>
+                        <li>Gunakan kode <code>32.01</code> ke endpoint <code>/api/districts/32.01</code> untuk melihat kecamatan.</li>
+                        <li>Begitu seterusnya sampai level Desa.</li>
+                    </ol>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="card mb-4 border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="fw-bold text-primary">1. Persiapan Awal</h5>
+                        <p>Semua request harus diarahkan ke Base URL berikut:</p>
+                        <code class="bg-light p-2 rounded d-block mb-3">http://localhost:3000</code>
+                        
+                        <p><strong>Otentikasi:</strong><br>
+                        Setiap request wajib menyertakan parameter <span class="badge bg-warning text-dark">api_key</span>.
+                        Dapatkan API Key Anda di menu Dashboard.</p>
+                        
+                        <p class="small text-muted">Contoh format: <code>http://localhost:3000/api/provinces?api_key=KEY_ANDA</code></p>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-primary mb-3">2. Daftar Endpoint (Menu Data)</h5>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-white fw-bold">A. Data Provinsi</div>
+                    <div class="card-body">
+                        <p>Mengambil daftar seluruh provinsi di Indonesia.</p>
+                        <span class="badge bg-success me-2">GET</span> 
+                        <code>/api/provinces</code>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-white fw-bold">B. Data Kabupaten/Kota</div>
+                    <div class="card-body">
+                        <p>Mengambil daftar kabupaten berdasarkan ID Provinsi.</p>
+                        <span class="badge bg-success me-2">GET</span> 
+                        <code>/api/regencies/:province_id</code>
+                        
+                        <div class="alert alert-light mt-2 border">
+                            <small><strong>Contoh Penggunaan:</strong><br>
+                            Mencari kota di Jawa Barat (Kode 32):<br>
+                            <code>/api/regencies/32</code></small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-white fw-bold">C. Data Kecamatan</div>
+                    <div class="card-body">
+                        <p>Mengambil daftar kecamatan berdasarkan ID Kabupaten.</p>
+                        <span class="badge bg-success me-2">GET</span> 
+                        <code>/api/districts/:regency_id</code>
+                        
+                        <div class="alert alert-light mt-2 border">
+                            <small><strong>Contoh Penggunaan:</strong><br>
+                            Mencari kecamatan di Bogor (Kode 32.01):<br>
+                            <code>/api/districts/32.01</code></small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-white fw-bold">D. Data Desa/Kelurahan</div>
+                    <div class="card-body">
+                        <p>Mengambil daftar desa berdasarkan ID Kecamatan.</p>
+                        <span class="badge bg-success me-2">GET</span> 
+                        <code>/api/villages/:district_id</code>
+                        
+                        <div class="alert alert-light mt-2 border">
+                            <small><strong>Contoh Penggunaan:</strong><br>
+                            Mencari desa di Cibinong (Kode 32.01.01):<br>
+                            <code>/api/villages/32.01.01</code></small>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section id="page-playground" class="d-none-custom container-fluid py-5 bg-light">
+        <div class="container">
+            <h2 class="mb-4 fw-bold">🚀 API Playground</h2>
+            <p class="text-muted mb-4">Uji coba API Key Anda langsung di sini tanpa perlu aplikasi tambahan.</p>
+
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="card shadow-sm border-0 mb-3">
+                        <div class="card-header bg-white fw-bold">Request Builder</div>
+                        <div class="card-body">
+                            
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">API Key Anda</label>
+                                <input type="text" id="play-apikey" class="form-control" placeholder="Masukkan atau Edit API Key...">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Pilih Endpoint</label>
+                                <select id="play-endpoint" class="form-select" onchange="toggleIdInput()">
+                                    <option value="provinces">GET /api/provinces (Semua Provinsi)</option>
+                                    <option value="regencies">GET /api/regencies/{id} (Kabupaten)</option>
+                                    <option value="districts">GET /api/districts/{id} (Kecamatan)</option>
+                                    <option value="villages">GET /api/villages/{id} (Desa)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3 d-none-custom" id="input-id-wrapper">
+                                <label class="form-label small fw-bold" id="label-id-input">ID Provinsi (Contoh: 11)</label>
+                                <input type="text" id="play-id-param" class="form-control" placeholder="Masukkan Kode...">
+                            </div>
+
+                            <button onclick="runTest()" class="btn btn-primary-custom w-100 fw-bold">
+                                <i class="bi bi-play-fill"></i> KIRIM REQUEST (SEND)
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    
+                    <div class="card shadow border-0 mb-3" style="background-color: #282c34; height: 250px;">
+                        <div class="card-header border-0 d-flex justify-content-between align-items-center" style="background-color: #21252b; color: white;">
+                            <span class="small fw-bold">RESPONSE JSON</span>
+                            <span id="status-badge" class="badge bg-secondary">Waiting...</span>
+                        </div>
+                        <div class="card-body p-0 position-relative" style="overflow: auto;">
+                            <pre class="m-0"><code class="language-json" id="json-output" style="background: transparent;">
+// Klik tombol "KIRIM REQUEST"
+// JSON akan muncul di sini...
+                            </code></pre>
+                        </div>
+                    </div>
+
+                    <div class="card shadow border-0">
+                        <div class="card-header bg-white fw-bold small text-muted">
+                            📍 Visualisasi Lokasi (Klik Peta untuk Ambil Alamat)
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="map-container" style="height: 300px; width: 100%; background: #eee;"></div>
+                        </div>
+                        
+                        <div class="card-footer bg-light">
+                            <h6 class="fw-bold text-primary mb-2 small">📍 Hasil Koordinat & Alamat:</h6>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <input type="text" id="res-lat" class="form-control form-control-sm" readonly placeholder="Latitude...">
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="text" id="res-lng" class="form-control form-control-sm" readonly placeholder="Longitude...">
+                                </div>
+                                <div class="col-12">
+                                    <textarea id="res-address" class="form-control form-control-sm" rows="2" readonly placeholder="Klik peta untuk melihat alamat lengkap..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </section>
+    <script>
+        const API_URL = 'http://localhost:3000';
+
+        // --- VARIABEL GLOBAL UNTUK MAPS ---
+        let map;        
+        let marker;     
+
+        // 1. FUNGSI GANTI HALAMAN (SHOW PAGE)
+        // Ini fungsi inti navigasi. Sudah diperbaiki agar memanggil peta saat masuk playground.
+        function showPage(pageName) {
+            // Sembunyikan semua halaman
+            const pages = ['page-home', 'page-login', 'page-register', 'page-dashboard', 'page-docs', 'page-playground'];
+            
+            pages.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.add('d-none-custom');
+            });
+
+            // Munculkan halaman yang dipilih
+            const target = document.getElementById('page-' + pageName);
+            if(target) target.classList.remove('d-none-custom');
+
+            // --- LOGIC KHUSUS PLAYGROUND ---
+            // Kalau user masuk ke halaman Playground, nyalakan peta!
+            if (pageName === 'playground') {
+                setupPlayground();
+                
+                // Kasih jeda 0.5 detik (500ms) biar layout HTML siap dulu, baru render peta
+                setTimeout(() => {
+                    initMap(); 
+                    // Trik agar peta tidak abu-abu/rusak saat ganti tab/resize
+                    if(map) map.invalidateSize(); 
+                }, 500);
+            }
+        }
+
+        // 2. INISIALISASI PETA (LEAFLET)
+        function initMap() {
+            // Cek kalau peta sudah ada, jangan bikin lagi (biar gak error/double)
+            if (map) return;
+
+            // Default: Jakarta (-6.1754, 106.8272), Zoom 10
+            map = L.map('map-container').setView([-6.1754, 106.8272], 10);
+
+            // Pasang "Kulit" Peta dari OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            // EVENT LISTENER: SAAT PETA DIKLIK
+            map.on('click', async function(e) {
+                const lat = e.latlng.lat;
+                const lng = e.latlng.lng;
+
+                // A. Tampilkan Marker di titik klik
+                if (marker) map.removeLayer(marker);
+                marker = L.marker([lat, lng]).addTo(map);
+
+                // B. Isi Kolom Input Lat/Long
+                document.getElementById('res-lat').value = lat;
+                document.getElementById('res-lng').value = lng;
+                document.getElementById('res-address').value = "Sedang mencari alamat...";
+
+                // C. Cari Alamat Asli (Reverse Geocoding ke OpenStreetMap)
+                try {
+                    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`;
+                    
+                    const response = await fetch(url);
+                    const data = await response.json();
+
+                    if(data && data.display_name) {
+                        // Tampilkan Alamat Lengkap
+                        document.getElementById('res-address').value = data.display_name;
+                        
+                        // Tampilkan Popup di Marker
+                        marker.bindPopup(`<b>Lokasi Terpilih</b><br>${data.address.city || data.address.county || 'Lokasi'}`).openPopup();
+                    } else {
+                        document.getElementById('res-address').value = "Alamat tidak ditemukan di laut/hutan ini.";
+                    }
+                } catch (error) {
+                    document.getElementById('res-address').value = "Gagal mengambil alamat (Cek Koneksi).";
+                }
+            });
+        }
+
+        // 3. LOGIC REGISTER
+        async function handleRegister(e) {
+            e.preventDefault(); // Cegah refresh halaman
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('Pendaftaran Berhasil! Silakan Login.');
+                    showPage('login');
+                } else {
+                    alert('Gagal: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error koneksi ke server.');
+            }
+        }
+
+        // 4. LOGIC LOGIN
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Simpan data user di memori sementara browser
+                    localStorage.setItem('api_user', username);
+                    localStorage.setItem('api_key', result.api_key);
+                    localStorage.setItem('hit_count', result.hit_count);
+
+                    setupDashboard(); // Isi data dashboard
+                    toggleMenu(true); // Ubah menu navbar
+                    showPage('dashboard');
+                } else {
+                    alert('Login Gagal: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error koneksi ke server.');
+            }
+        }
+
+        // 5. SETUP DASHBOARD
+        function setupDashboard() {
+            document.getElementById('user-display').innerText = localStorage.getItem('api_user');
+            document.getElementById('my-api-key').value = localStorage.getItem('api_key');
+            document.getElementById('hit-count').innerText = localStorage.getItem('hit_count');
+        }
+
+        // 6. FITUR COPY KEY
+        function copyKey() {
+            const copyText = document.getElementById("my-api-key");
+            copyText.select();
+            navigator.clipboard.writeText(copyText.value);
+            alert("API Key berhasil dicopy!");
+        }
+
+        // 7. LOGOUT
+        function logout() {
+            localStorage.clear();
+            toggleMenu(false);
+            showPage('home');
+        }
+
+        // 8. UBAH TAMPILAN MENU (LOGIN/LOGOUT)
+        function toggleMenu(isLoggedIn) {
+            const authMenus = document.querySelectorAll('.auth-menu');
+            const logoutMenu = document.getElementById('menu-logout');
+
+            if (isLoggedIn) {
+                authMenus.forEach(el => el.classList.add('d-none-custom'));
+                logoutMenu.classList.remove('d-none-custom');
+            } else {
+                authMenus.forEach(el => el.classList.remove('d-none-custom'));
+                logoutMenu.classList.add('d-none-custom');
+            }
+        }
+
+        // 9. LOGIC UPDATE PROFIL
+        async function handleUpdate(e) {
+            e.preventDefault();
+            
+            const newUsername = document.getElementById('update-username').value;
+            const newPassword = document.getElementById('update-password').value;
+            const apiKey = localStorage.getItem('api_key'); 
+
+            if(!confirm("Yakin ingin mengubah data profil?")) return;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/update`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        api_key: apiKey, 
+                        new_username: newUsername, 
+                        new_password: newPassword 
+                    })
+                });
+                
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('Sukses! Profil berhasil diperbarui.');
+                    localStorage.setItem('api_user', newUsername);
+                    document.getElementById('user-display').innerText = newUsername;
+                    
+                    document.getElementById('update-username').value = '';
+                    document.getElementById('update-password').value = '';
+                } else {
+                    alert('Gagal Update: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error koneksi ke server.');
+            }
+        }
+
+        // 10. LOGIC DELETE ACCOUNT
+        async function handleDelete() {
+            const apiKey = localStorage.getItem('api_key');
+            if(!confirm("PERINGATAN! Akun akan dihapus permanen. Anda yakin?")) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/delete`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: apiKey })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('Akun telah dihapus. Terima kasih sudah menggunakan layanan kami.');
+                    logout(); 
+                } else {
+                    alert('Gagal Hapus: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error koneksi ke server.');
+            }
+        }
+
+        // 11. SETUP PLAYGROUND (Otomatis isi API Key)
+        function setupPlayground() {
+            const myKey = localStorage.getItem('api_key');
+            if(myKey) {
+                document.getElementById('play-apikey').value = myKey;
+            } else {
+                document.getElementById('play-apikey').value = "Silakan Login Dulu!";
+            }
+        }
+
+        // 12. TOGGLE INPUT ID
+        function toggleIdInput() {
+            const endpoint = document.getElementById('play-endpoint').value;
+            const wrapper = document.getElementById('input-id-wrapper');
+            const label = document.getElementById('label-id-input');
+
+            if (endpoint === 'provinces') {
+                wrapper.classList.add('d-none-custom'); 
+            } else {
+                wrapper.classList.remove('d-none-custom'); 
+                
+                if(endpoint === 'regencies') label.innerText = "Masukkan ID Provinsi (Contoh: 32)";
+                if(endpoint === 'districts') label.innerText = "Masukkan ID Kabupaten (Contoh: 32.01)";
+                if(endpoint === 'villages') label.innerText = "Masukkan ID Kecamatan (Contoh: 32.01.01)";
+            }
+        }
+
+        // 13. FUNGSI EKSEKUSI REQUEST API
+        async function runTest() {
+            const endpoint = document.getElementById('play-endpoint').value;
+            const paramId = document.getElementById('play-id-param').value;
+            const apiKey = document.getElementById('play-apikey').value;
+            
+            if (endpoint !== 'provinces' && !paramId) {
+                alert("Harap isi Kode ID Wilayah dulu!");
+                return;
+            }
+
+            let url = `${API_URL}/api/${endpoint}`;
+            if (endpoint !== 'provinces') {
+                url += `/${paramId}`;
+            }
+            if(apiKey) url += `?api_key=${apiKey}`;
+
+            const outputBox = document.getElementById('json-output');
+            const statusBadge = document.getElementById('status-badge');
+            
+            outputBox.innerHTML = "// Sedang menghubungi server...";
+            statusBadge.className = "badge bg-warning text-dark";
+            statusBadge.innerText = "Sending...";
+
+            try {
+                const startTime = performance.now();
+                const response = await fetch(url);
+                
+                const contentType = response.headers.get("content-type");
+                let data;
+                
+                if (contentType && contentType.indexOf("application/json") !== -1) {
+                    data = await response.json(); 
+                } else {
+                    const text = await response.text();
+                    data = { status: response.status, message: text || "Unknown Error" };
+                }
+                
+                const endTime = performance.now();
+                const duration = (endTime - startTime).toFixed(0);
+                const prettyJSON = JSON.stringify(data, null, 2);
+                
+                outputBox.innerHTML = prettyJSON;
+                hljs.highlightElement(outputBox); 
+
+                if (response.ok) {
+                    statusBadge.className = "badge bg-success";
+                    statusBadge.innerText = `${response.status} OK (${duration}ms)`;
+                } else {
+                    statusBadge.className = "badge bg-danger";
+                    statusBadge.innerText = `${response.status} ERROR (${duration}ms)`;
+                }
+
+            } catch (error) {
+                outputBox.innerHTML = `// NETWORK ERROR:\n${error.message}\n\n// Pastikan server Node.js menyala!`;
+                statusBadge.className = "badge bg-dark";
+                statusBadge.innerText = "OFFLINE";
+                hljs.highlightElement(outputBox);
+            }
+        }
+    </script>
+</body>
+</html>
