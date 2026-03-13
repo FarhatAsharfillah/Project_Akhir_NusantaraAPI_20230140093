@@ -1,7 +1,5 @@
 # Open API for Indonesia Regional Data 🇮🇩
 
-![API Architecture or Postman Documentation Screenshot](https://github.com/FarhatAsharfillah/Project_Akhir_NusantaraAPI_20230140093.git)
-
 ## 📖 Case Study
 
 * **Problem:** Developers often struggle with fragmented, slow, or inaccessible data sources when trying to integrate Indonesian regional and administrative divisions into their applications.
@@ -13,5 +11,3 @@
   * Implemented clean code practices to maintain back-end scalability.
 * **Result:** Successfully deployed a highly scalable RESTful API that delivers comprehensive regional data, significantly streamlining backend integrations and reducing data-fetching complexity for developers.
 
-## 🚀 Installation & Setup
-*(Masukkan instruksi teknis untuk menjalankan API di lokal, misal: clone repo, npm install, setup file .env untuk koneksi database, npm run dev).*
